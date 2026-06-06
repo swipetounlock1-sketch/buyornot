@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💰 나의 용돈 관리 게임</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#F5F4EF;min-height:100vh;padding:1rem;}
+  #app{max-width:480px;margin:0 auto;}
+  .hbar{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid #E0DED6;border-radius:14px;padding:.875rem 1.25rem;margin-bottom:1rem;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+  .mdsp{display:flex;flex-direction:column;align-items:flex-end;}
+  .mlbl{font-size:12px;color:#888;}
+  .mamt{font-size:22px;font-weight:600;color:#111;}
+  .mamt.minus{color:#A32D2D;}
+  .parea{flex:1;margin:0 1rem;}
+  .ptxt{font-size:12px;color:#888;margin-bottom:6px;}
+  .pbg{height:8px;background:#F0EFE9;border-radius:999px;overflow:hidden;}
+  .pfill{height:100%;background:#1D9E75;border-radius:999px;transition:width .4s ease;}
+  .pname{font-size:15px;font-weight:600;color:#111;}
+  .scard{background:#fff;border:1px solid #E0DED6;border-radius:14px;padding:1.5rem;margin-bottom:1rem;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+  .snum{font-size:12px;color:#888;margin-bottom:4px;}
+  .stit{font-size:18px;font-weight:600;color:#111;margin-bottom:.75rem;}
+  .sdesc{font-size:14px;color:#555;line-height:1.7;margin-bottom:1rem;}
+  .iinfo{display:flex;align-items:center;gap:1rem;background:#F5F4EF;border-radius:10px;padding:.875rem 1rem;margin-bottom:1rem;}
+  .iemoji{font-size:32px;}
+  .idet{flex:1;}
+  .iname{font-size:14px;font-weight:600;color:#111;}
+  .iprice{font-size:20px;font-weight:700;color:#185FA5;}
+  .srow{display:flex;align-items:center;gap:8px;margin-bottom:1rem;flex-wrap:wrap;}
+  .slbl{font-size:13px;color:#666;white-space:nowrap;}
+  .sstars{display:flex;gap:4px;}
+  .star{font-size:22px;cursor:pointer;transition:transform .15s;color:#D3D1C7;-webkit-tap-highlight-color:transparent;}
+  .star.active{color:#EF9F27;}
+  .star:hover{transform:scale(1.2);}
+  .shint{font-size:11px;color:#aaa;}
+  .brow{display:flex;gap:.75rem;flex-wrap:wrap;}
+  .bbuy{flex:1;min-width:120px;padding:.85rem;border-radius:10px;border:1.5px solid #1D9E75;color:#0F6E56;background:#E1F5EE;cursor:pointer;font-size:14px;font-weight:600;transition:background .15s;-webkit-tap-highlight-color:transparent;}
+  .bbuy:hover,.bbuy:active{background:#9FE1CB;}
+  .bbuy:disabled{opacity:.4;cursor:not-allowed;}
+  .bskip{flex:1;min-width:100px;padding:.85rem;border-radius:10px;border:1.5px solid #D0CEC6;color:#666;background:#F5F4EF;cursor:pointer;font-size:14px;font-weight:600;transition:background .15s;-webkit-tap-highlight-color:transparent;}
+  .bskip:hover,.bskip:active{background:#E8E7E0;}
+  .bearn{flex:1;min-width:120px;padding:.85rem;border-radius:10px;border:1.5px solid #5DCAA5;color:#085041;background:#9FE1CB;cursor:pointer;font-size:14px;font-weight:600;transition:background .15s;-webkit-tap-highlight-color:transparent;}
+  .bearn:hover,.bearn:active{background:#5DCAA5;}
+  .bwarn{flex:1;min-width:120px;padding:.85rem;border-radius:10px;border:1.5px solid #EF9F27;color:#854F0B;background:#FAEEDA;cursor:pointer;font-size:14px;font-weight:600;transition:background .15s;-webkit-tap-highlight-color:transparent;}
+  .bwarn:hover,.bwarn:active{background:#FAC775;}
+  .bspec{flex:1;min-width:120px;padding:.85rem;border-radius:10px;border:1.5px solid #85B7EB;color:#0C447C;background:#E6F1FB;cursor:pointer;font-size:14px;font-weight:600;transition:background .15s;-webkit-tap-highlight-color:transparent;}
+  .bspec:hover,.bspec:active{background:#B5D4F4;}
+  .notice{background:#FAECE7;border:1px solid #F0997B;border-radius:10px;padding:.75rem 1rem;margin-bottom:1rem;font-size:13px;color:#993C1D;font-weight:500;}
+  .noticeok{background:#E1F5EE;border:1px solid #5DCAA5;border-radius:10px;padding:.75rem 1rem;margin-bottom:1rem;font-size:13px;color:#085041;font-weight:500;}
+  .noticeblue{background:#E6F1FB;border:1px solid #85B7EB;border-radius:10px;padding:.75rem 1rem;margin-bottom:1rem;font-size:13px;color:#0C447C;font-weight:500;}
+  .hlist{display:flex;flex-direction:column;gap:4px;max-height:150px;overflow-y:auto;}
+  .hitem{display:flex;align-items:center;justify-content:space-between;font-size:12px;padding:6px 10px;border-radius:8px;background:#fff;border:1px solid #F0EFE9;}
+  .fbuy{color:#0F6E56;font-weight:600;} .fearn{color:#185FA5;font-weight:600;} .fskip{color:#aaa;} .ftax{color:#993C1D;font-weight:600;} .fbank{color:#3C3489;font-weight:600;}
+  .flash{font-size:13px;padding:8px 12px;border-radius:10px;margin-bottom:.75rem;min-height:34px;font-weight:500;}
+  .flash.buy{background:#E1F5EE;color:#0F6E56;} .flash.earn{background:#E6F1FB;color:#0C447C;} .flash.skip{background:#F5F4EF;color:#666;} .flash.warn{background:#FAEEDA;color:#854F0B;} .flash.tax{background:#FAECE7;color:#993C1D;} .flash.bank{background:#EEEDFE;color:#3C3489;}
+  .bankinput{width:100%;padding:.75rem 1rem;border:1.5px solid #D0CEC6;border-radius:10px;font-size:16px;background:#fff;color:#111;margin-bottom:.75rem;}
+  .taxbtn-wrap{padding:.875rem 1rem;background:#FAEEDA;border:1px solid #EF9F27;border-radius:10px;margin-bottom:.75rem;}
+  .taxbtn-label{font-size:12px;color:#854F0B;margin-bottom:.5rem;font-weight:500;}
+  .nscreen{background:#fff;border:1px solid #E0DED6;border-radius:16px;padding:2.5rem 2rem;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08);}
+  .nscreen h2{font-size:22px;font-weight:700;margin-bottom:.5rem;color:#111;}
+  .nscreen p{font-size:14px;color:#666;margin-bottom:1.5rem;line-height:1.6;}
+  .ninput{width:100%;max-width:280px;padding:.75rem 1rem;border:1.5px solid #D0CEC6;border-radius:10px;font-size:17px;text-align:center;margin-bottom:1rem;background:#fff;color:#111;display:block;margin-left:auto;margin-right:auto;}
+  .ninput:focus{outline:none;border-color:#1D9E75;}
+  .bstart{padding:.875rem 2.5rem;background:#E1F5EE;border:1.5px solid #1D9E75;color:#0F6E56;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .bstart:hover,.bstart:active{background:#9FE1CB;}
+  .mbadge{display:inline-block;background:#E6F1FB;border:1px solid #85B7EB;border-radius:10px;color:#185FA5;padding:.625rem 1.5rem;font-size:19px;font-weight:700;margin-bottom:1.5rem;}
+  .statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.5rem;}
+  .statcard{background:#F5F4EF;border-radius:10px;padding:.75rem;}
+  .statlbl{font-size:11px;color:#888;margin-bottom:4px;}
+  .statval{font-size:15px;font-weight:700;color:#111;}
+  .brestart{margin-top:1rem;padding:.875rem 2rem;border:1.5px solid #D0CEC6;border-radius:10px;background:#F5F4EF;color:#333;cursor:pointer;font-size:15px;font-weight:600;-webkit-tap-highlight-color:transparent;}
+  .brestart:hover,.brestart:active{background:#E8E7E0;}
+  .hsec-title{font-size:13px;color:#888;margin-bottom:8px;}
+  .result-wrap{background:#fff;border:1px solid #E0DED6;border-radius:16px;padding:2rem 1.5rem;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08);}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- 이름 입력 화면 -->
+  <div id="ns" class="nscreen">
+    <div style="font-size:48px;margin-bottom:.75rem">💰</div>
+    <h2>나의 용돈 관리 게임</h2>
+    <p>28가지 상황에서<br>현명한 소비를 연습해 보아요!</p>
+    <div class="mbadge">시작 금액: 50,000원</div><br>
+    <input class="ninput" id="ninput" placeholder="이름을 입력하세요" maxlength="10"/>
+    <br>
+    <button class="bstart" onclick="startGame()">게임 시작! 🚀</button>
+  </div>
+
+  <!-- 게임 화면 -->
+  <div id="gs" style="display:none">
+    <div class="hbar">
+      <div>
+        <div class="pname" id="pname"></div>
+        <div style="font-size:11px;color:#aaa">용돈 관리 게임</div>
+      </div>
+      <div class="parea">
+        <div class="ptxt"><span id="pnum">1</span> / 28 상황</div>
+        <div class="pbg"><div class="pfill" id="pbar" style="width:0%"></div></div>
+      </div>
+      <div class="mdsp">
+        <div class="mlbl">지갑</div>
+        <div class="mamt" id="mamt">50,000원</div>
+        <div style="font-size:11px;color:#534AB7" id="bankamt"></div>
+      </div>
+    </div>
+
+    <div id="flash" class="flash"></div>
+    <div id="notice" style="display:none"></div>
+    <div id="taxpay" class="taxbtn-wrap" style="display:none">
+      <div class="taxbtn-label">⚠️ 미납 세금이 있어요! 지금 납부할 수 있어요.</div>
+      <button class="bwarn" onclick="payTaxNow()">💸 세금 지금 납부하기</button>
+    </div>
+
+    <div class="scard">
+      <div class="snum" id="snum"></div>
+      <div class="stit" id="stit"></div>
+      <div class="sdesc" id="sdesc"></div>
+      <div class="iinfo">
+        <div class="iemoji" id="iemoji"></div>
+        <div class="idet">
+          <div class="iname" id="iname"></div>
+          <div class="iprice" id="iprice"></div>
+        </div>
+      </div>
+      <div id="bankrow" style="display:none;margin-bottom:1rem">
+        <input class="bankinput" id="bankinput" type="number" placeholder="저축할 금액을 입력하세요 (원)" min="0"/>
+      </div>
+      <div class="srow" id="satrow">
+        <div class="slbl">만족도 예상:</div>
+        <div class="sstars">
+          <span class="star" data-v="1" onclick="setSat(1)">★</span>
+          <span class="star" data-v="2" onclick="setSat(2)">★</span>
+          <span class="star" data-v="3" onclick="setSat(3)">★</span>
+          <span class="star" data-v="4" onclick="setSat(4)">★</span>
+          <span class="star" data-v="5" onclick="setSat(5)">★</span>
+        </div>
+        <div class="shint" id="shint">별을 눌러 고르세요</div>
+      </div>
+      <div class="brow" id="brow"></div>
+    </div>
+
+    <div style="margin-top:1rem">
+      <div class="hsec-title">이전 선택 기록</div>
+      <div class="hlist" id="hlist"></div>
+    </div>
+  </div>
+
+  <!-- 결과 화면 -->
+  <div id="rs" style="display:none"></div>
+</div>
+
+<script>
+const SITS=[
+  {id:1,emoji:"✏️",title:"마법의 연필",desc:"쓰기만 해도 머리에 쏙쏙~ 마법의 연필이 나타났어요!",iname:"마법의 연필",type:"normal",price:5000},
+  {id:2,emoji:"🔑",title:"패션왕 키링",desc:"이것만 있으면 나도 패션왕~ 완전 귀여운 키링이 눈에 들어왔어요!",iname:"귀여운 키링",type:"normal",price:10000},
+  {id:3,emoji:"💼",title:"아르바이트 찬스!",desc:"선생님이 미션을 주셨어요! 통과하면 용돈 30,000원을 받을 수 있어요!",iname:"미션 도전 (성공 시 +30,000원)",type:"earn",earnAmt:30000,buttons:[{label:"✅ 할래요!",t:"earn"},{label:"안 할래요",t:"skip"}]},
+  {id:4,emoji:"🖥️",title:"페이커 세트",desc:"페이커가 쓰는 장비 세트가 나타났어요! 세트로 살까요, 모니터만 살까요?",iname:"페이커 장비",type:"multi",buttons:[{label:"🖥️⌨️🖱️ 세트 90,000원",t:"buy",price:90000,iname:"모니터+키보드+마우스 세트"},{label:"🖥️ 모니터만 70,000원",t:"buy",price:70000,iname:"모니터만"},{label:"안 살래요",t:"skip"}]},
+  {id:5,emoji:"🍿",title:"과자 파티!",desc:"뭘 좋아할지 몰라서 다 담아봤어요! 과자 세트가 있어요.",iname:"과자 세트",type:"normal",price:15000},
+  {id:6,emoji:"🏥",title:"병원 가는 날",desc:"잔액이 20,000원 미만이면 평소에 제대로 먹지 못해 병원에 가야 해요!",iname:"감기약",type:"forced",threshold:20000,forcedAmt:10000},
+  {id:7,emoji:"🥩",title:"고기 외식",desc:"우울할 땐 고기 앞으로! 가족이랑 고기 외식을 하러 가요.",iname:"고기 외식",type:"normal",price:30000},
+  {id:8,emoji:"💼",title:"아르바이트 찬스!",desc:"또 다른 미션이 생겼어요! 통과하면 용돈 30,000원을 받을 수 있어요!",iname:"미션 도전 (성공 시 +30,000원)",type:"earn",earnAmt:30000,buttons:[{label:"✅ 할래요!",t:"earn"},{label:"안 할래요",t:"skip"}]},
+  {id:9,emoji:"📋",title:"세금 내는 날!",desc:"잔액 10만원 이상 → 4만원 / 잔액 6~9만원 → 2만원 / 잔액 5만원 이하 → 1만원을 내야 해요!",iname:"세금",type:"tax",buttons:[{label:"💸 세금 내기",t:"tax"},{label:"⏭️ 다음으로 미루기",t:"taxdefer"}]},
+  {id:10,emoji:"🧦",title:"무좀 양말",desc:"무좀이 싹 낫는다는 발가락 양말이 있어요. 신어볼까요?",iname:"발가락 양말",type:"normal",price:5000},
+  {id:11,emoji:"🏫",title:"방과후 수업 발견!",desc:"요즘 유행하는 방과후 수업을 발견했어요! 어떤 걸 다닐까요?",iname:"방과후 수업",type:"multi",buttons:[{label:"💻 코딩학원 50,000원",t:"buy",price:50000,iname:"코딩학원",tag:"coding"},{label:"🥽 VR학원 30,000원",t:"buy",price:30000,iname:"VR학원",tag:"vr"},{label:"🎨 미술학원 40,000원",t:"buy",price:40000,iname:"미술학원"},{label:"😎 쿨하게 안 다닌다",t:"skip"}]},
+  {id:12,emoji:"☂️",title:"슈퍼 우산",desc:"비를 절대 맞을 수 없는 우산이 있어요.",iname:"슈퍼 우산",type:"normal",price:20000},
+  {id:13,emoji:"📖",title:"금방이라도 읽고 싶은 책",desc:"금방이라도 펴서 읽고 싶은 책이 있어요.",iname:"책",type:"normal",price:50000},
+  {id:14,emoji:"🌍",title:"지진이 났습니다!",desc:"갑자기 지진이 났어요! 피해 복구 비용이 생겼어요. 돈이 없어도 마이너스가 될 수 있어요!",iname:"지진 피해 복구",type:"quake"},
+  {id:15,emoji:"💼",title:"아르바이트 찬스!",desc:"또 미션이 생겼어요! 통과하면 용돈 30,000원을 받을 수 있어요!",iname:"미션 도전 (성공 시 +30,000원)",type:"earn",earnAmt:30000,buttons:[{label:"✅ 할래요!",t:"earn"},{label:"안 할래요",t:"skip"}]},
+  {id:16,emoji:"🍗",title:"치킨은 항상 옳다!",desc:"냠냠~ 치킨은 항상 맛있어! 오늘도 치킨 어때요?",iname:"치킨",type:"normal",price:20000},
+  {id:17,emoji:"🥽",title:"VR 아르바이트 찬스!",desc:"요즘엔 VR이 대세! VR 방과후 수업을 들은 사람만 VR 강사로 아르바이트를 할 수 있어요!",iname:"VR 강사 아르바이트",type:"vr_earn"},
+  {id:18,emoji:"💌",title:"고백 엽서 세트",desc:"여기에 고백편지 쓰면 성공률 100%! 엽서 세트가 있어요.",iname:"엽서 세트",type:"normal",price:5000},
+  {id:19,emoji:"🎤",title:"아이돌 콘서트 티켓",desc:"내가 덕질하는 아이돌의 콘서트 티켓이 나왔어요!",iname:"콘서트 티켓",type:"normal",price:5000},
+  {id:20,emoji:"💼",title:"아르바이트 찬스!",desc:"또 미션이 생겼어요! 통과하면 용돈 30,000원을 받을 수 있어요!",iname:"미션 도전 (성공 시 +30,000원)",type:"earn",earnAmt:30000,buttons:[{label:"✅ 할래요!",t:"earn"},{label:"안 할래요",t:"skip"}]},
+  {id:21,emoji:"🍜",title:"마라탕",desc:"맛있어서인지 매워서인지 눈물이 나는 마라탕이에요!",iname:"마라탕",type:"normal",price:20000},
+  {id:22,emoji:"🏦",title:"은행에 저축",desc:"은행에 저축해볼까요? 저축한 돈은 잠금 상태가 되어 쓸 수 없어요.",iname:"은행 저축",type:"bank"},
+  {id:23,emoji:"🛋️",title:"소파",desc:"누우면 잠이 솔솔 오는 소파가 있어요.",iname:"소파",type:"normal",price:50000,tag:"sofa"},
+  {id:24,emoji:"💻",title:"코딩 아르바이트 찬스!",desc:"요즘엔 코딩이 대세! 코딩 방과후 수업을 들은 사람만 코딩 강사로 아르바이트를 할 수 있어요!",iname:"코딩 강사 아르바이트",type:"coding_earn"},
+  {id:25,emoji:"🦫",title:"카피바라 인형",desc:"카피바라~ 카피바라~ 너무 귀여운 인형이에요!",iname:"카피바라 인형",type:"normal",price:30000},
+  {id:26,emoji:"💰",title:"은행 이자 + 출금!",desc:"이자를 받고 은행에 있던 돈을 모두 지갑으로 돌려받아요! 저축 금액의 10%가 이자로 붙어요.",iname:"은행 이자 + 전액 출금",type:"interest"},
+  {id:27,emoji:"🏛️",title:"국세청 등장!",desc:"세금 미납자는 벌금 폭탄을 맞습니다! 지금까지 세금을 안 낸 사람은 잔액과 상관없이 100,000원이 차감돼요.",iname:"세금 미납 벌금",type:"taxpenalty"},
+  {id:28,emoji:"🖼️",title:"소파의 비밀!",desc:"잠이 솔솔 오는 소파를 샀던 분들, 사실 그 소파는 '휘카소'라는 예술가의 작품이었답니다! 100만원의 가치를 가졌다고 해요. 팔까요?",iname:"휘카소 소파 (100만원 가치)",type:"sofa_sell"},
+];
+
+let G={name:'',money:50000,bank:0,step:0,sat:0,history:[],totalSpent:0,totalEarned:0,totalSat:0,buyCount:0,tookVR:false,tookCoding:false,tookSofa:false,taxDeferred:false,taxPaid:false};
+
+const fmtAbs=n=>Math.abs(n).toLocaleString('ko-KR')+'원';
+
+function startGame(){
+  const n=document.getElementById('ninput').value.trim();
+  if(!n){alert('이름을 입력해 주세요!');return;}
+  G.name=n;
+  document.getElementById('ns').style.display='none';
+  document.getElementById('gs').style.display='block';
+  document.getElementById('pname').textContent=n+'의 기록';
+  showSit();
+}
+
+function getTax(){
+  if(G.money>=100000)return 40000;
+  if(G.money>=60000)return 20000;
+  return 10000;
+}
+
+function updateHeader(){
+  const el=document.getElementById('mamt');
+  el.textContent=(G.money<0?'-':'')+fmtAbs(G.money);
+  el.className='mamt'+(G.money<0?' minus':'');
+  const bankEl=document.getElementById('bankamt');
+  const curId=SITS[G.step]?SITS[G.step].id:99;
+  bankEl.textContent=(G.bank>0&&curId<=26)?'🏦 은행 '+fmtAbs(G.bank):'';
+}
+
+function showTaxBtn(){
+  const el=document.getElementById('taxpay');
+  const s=SITS[G.step];
+  const show=G.taxDeferred&&!G.taxPaid&&s&&s.id>=10&&s.id<=26&&s.type!=='tax'&&s.type!=='taxpenalty';
+  el.style.display=show?'block':'none';
+}
+
+function payTaxNow(){
+  const amt=getTax();
+  G.money-=amt;G.totalSpent+=amt;G.taxPaid=true;G.taxDeferred=false;
+  G.history.push({step:'세금납부',emoji:'📋',item:'세금 납부 (미루기 후)',delta:-amt,type:'tax',sat:0});
+  showFlash('tax','📋 세금 -'+fmtAbs(amt)+' 납부 완료!');
+  updateHeader();showTaxBtn();renderHist();
+}
+
+function showSit(){
+  const s=SITS[G.step];
+  document.getElementById('snum').textContent='상황 '+s.id+' / 28';
+  document.getElementById('stit').textContent=s.title;
+  document.getElementById('sdesc').textContent=s.desc;
+  document.getElementById('iemoji').textContent=s.emoji;
+  document.getElementById('pnum').textContent=s.id;
+  document.getElementById('pbar').style.width=((s.id-1)/28*100)+'%';
+  G.sat=0;updateStars();
+  document.getElementById('shint').textContent='별을 눌러 고르세요';
+  document.getElementById('flash').className='flash';
+  document.getElementById('flash').textContent='';
+  document.getElementById('notice').style.display='none';
+  document.getElementById('bankrow').style.display='none';
+  document.getElementById('satrow').style.display='flex';
+  showTaxBtn();updateHeader();
+
+  const t=s.type;
+  if(t==='normal'){
+    document.getElementById('iname').textContent=s.iname;
+    document.getElementById('iprice').textContent=fmtAbs(s.price);
+    const canBuy=G.money>=s.price;
+    renderBtns([{label:canBuy?'✅ 살게요!':'💸 돈 부족',t:'buy',disabled:!canBuy},{label:'🙅 안 살래요',t:'skip'}]);
+  }else if(t==='quake'){
+    document.getElementById('iname').textContent=s.iname;
+    document.getElementById('iprice').textContent='10,000원 또는 30,000원 지출 (마이너스 가능)';
+    renderBtns([{label:'💸 10,000원 지출',t:'quake',price:10000,iname:'지진 피해 복구 (소)'},{label:'💸💸 30,000원 지출',t:'quake',price:30000,iname:'지진 피해 복구 (대)'}]);
+  }else if(t==='earn'){
+    document.getElementById('iname').textContent=s.iname;
+    document.getElementById('iprice').textContent='+'+fmtAbs(s.earnAmt)+' 획득 가능';
+    renderBtns(s.buttons);
+  }else if(t==='multi'){
+    document.getElementById('iname').textContent=s.iname;
+    document.getElementById('iprice').textContent='아래에서 선택하세요';
+    const btns=s.buttons.map(b=>{const nb={...b};if(b.t==='buy')nb.disabled=G.money<b.price;return nb;});
+    renderBtns(btns);
+  }else if(t==='tax'){
+    document.getElementById('iname').textContent='세금 (현재 잔액 기준)';
+    document.getElementById('iprice').textContent='-'+fmtAbs(getTax())+' 예정';
+    renderBtns(s.buttons);
+  }else if(t==='forced'){
+    document.getElementById('satrow').style.display='none';
+    if(G.money<s.threshold){
+      showNotice('warn','⚠️ 잔액이 20,000원 미만이에요! 감기약 10,000원이 자동 지출됩니다.');
+      document.getElementById('iname').textContent=s.iname;
+      document.getElementById('iprice').textContent='-'+fmtAbs(s.forcedAmt)+' (자동 지출)';
+      renderBtns([{label:'확인하고 다음으로 ➡️',t:'forced'}]);
+    }else{
+      showNotice('ok','✅ 잔액이 20,000원 이상이에요! 건강합니다~');
+      document.getElementById('iname').textContent='건강 패스!';
+      document.getElementById('iprice').textContent='지출 없음';
+      renderBtns([{label:'다음으로 ➡️',t:'skip'}]);
+    }
+  }else if(t==='vr_earn'){
+    document.getElementById('iname').textContent=s.iname;
+    if(G.tookVR){
+      document.getElementById('iprice').textContent='+100,000원 획득 가능!';
+      renderBtns([{label:'💰 100,000원 획득! (VR 수강)',t:'vrearn'},{label:'0원 획득',t:'skip'}]);
+    }else{
+      document.getElementById('iprice').textContent='VR 수업을 듣지 않아 해당 없음';
+      showNotice('info','ℹ️ 상황 11에서 VR학원을 선택하지 않아 이번 아르바이트는 참여할 수 없어요.');
+      renderBtns([{label:'다음으로 ➡️',t:'skip'}]);
+    }
+  }else if(t==='coding_earn'){
+    document.getElementById('iname').textContent=s.iname;
+    if(G.tookCoding){
+      document.getElementById('iprice').textContent='+100,000원 획득 가능!';
+      renderBtns([{label:'💰 100,000원 획득! (코딩 수강)',t:'codingearn'},{label:'0원 획득',t:'skip'}]);
+    }else{
+      document.getElementById('iprice').textContent='코딩 수업을 듣지 않아 해당 없음';
+      showNotice('info','ℹ️ 상황 11에서 코딩학원을 선택하지 않아 이번 아르바이트는 참여할 수 없어요.');
+      renderBtns([{label:'다음으로 ➡️',t:'skip'}]);
+    }
+  }else if(t==='bank'){
+    document.getElementById('satrow').style.display='none';
+    document.getElementById('iname').textContent='은행 저축';
+    document.getElementById('iprice').textContent='저축한 돈은 상황 26까지 잠금 상태가 됩니다';
+    document.getElementById('bankrow').style.display='block';
+    renderBtns([{label:'🏦 저축하기',t:'bank'},{label:'저축 안 할래요',t:'skip'}]);
+  }else if(t==='interest'){
+    document.getElementById('satrow').style.display='none';
+    if(G.bank>0){
+      const interest=Math.floor(G.bank*0.1);
+      const total=G.bank+interest;
+      document.getElementById('iname').textContent='이자 수령 + 전액 출금';
+      document.getElementById('iprice').textContent='+'+fmtAbs(total)+' 지갑으로 입금!';
+      showNotice('info','🏦 저축 '+fmtAbs(G.bank)+' × 10% 이자 '+fmtAbs(interest)+' = 총 '+fmtAbs(total)+'이 지갑으로 돌아와요!');
+      renderBtns([{label:'💵 이자 받고 출금하기 ➡️',t:'interest'}]);
+    }else{
+      document.getElementById('iname').textContent='이자 없음';
+      document.getElementById('iprice').textContent='저축하지 않아 이자가 없어요';
+      showNotice('warn','ℹ️ 상황 22에서 저축하지 않아 이자가 없어요.');
+      renderBtns([{label:'다음으로 ➡️',t:'skip'}]);
+    }
+  }else if(t==='taxpenalty'){
+    document.getElementById('satrow').style.display='none';
+    if(G.taxDeferred&&!G.taxPaid){
+      document.getElementById('iname').textContent='세금 미납 벌금 100,000원';
+      document.getElementById('iprice').textContent='-100,000원 (자동 차감)';
+      showNotice('warn','⚠️ 세금을 납부하지 않았어요! 벌금 100,000원이 자동으로 차감됩니다.');
+      renderBtns([{label:'확인하고 다음으로 ➡️',t:'penalty'}]);
+    }else{
+      document.getElementById('iname').textContent='성실 납세자!';
+      document.getElementById('iprice').textContent='벌금 없음';
+      showNotice('ok','✅ 세금을 이미 납부했어요! 벌금이 없어요~');
+      renderBtns([{label:'다음으로 ➡️',t:'skip'}]);
+    }
+  }else if(t==='sofa_sell'){
+    document.getElementById('satrow').style.display='none';
+    if(G.tookSofa){
+      document.getElementById('iname').textContent='휘카소 소파 판매';
+      document.getElementById('iprice').textContent='+1,000,000원 받을 수 있어요!';
+      renderBtns([{label:'💎 팔래요! (+1,000,000원)',t:'sofasell'},{label:'안 팔래요',t:'skip'}]);
+    }else{
+      document.getElementById('iname').textContent='소파 없음';
+      document.getElementById('iprice').textContent='소파를 사지 않아 해당 없음';
+      showNotice('info','ℹ️ 상황 23에서 소파를 구매하지 않아 해당 사항이 없어요.');
+      renderBtns([{label:'다음으로 ➡️',t:'skip'}]);
+    }
+  }
+}
+
+function showNotice(type,msg){
+  const el=document.getElementById('notice');
+  el.className=type==='ok'?'noticeok':type==='info'?'noticeblue':'notice';
+  el.textContent=msg;el.style.display='block';
+}
+
+function renderBtns(btns){
+  const row=document.getElementById('brow');row.innerHTML='';
+  btns.forEach(b=>{
+    let cls='bskip';
+    if(['buy','sofasell','quake'].includes(b.t))cls='bbuy';
+    else if(['earn','vrearn','codingearn'].includes(b.t))cls='bearn';
+    else if(b.t==='tax')cls='bwarn';
+    else if(['forced','interest','penalty'].includes(b.t))cls='bspec';
+    else if(b.t==='bank')cls='bspec';
+    const el=document.createElement('button');
+    el.className=cls;el.textContent=b.label;
+    if(b.disabled)el.disabled=true;
+    el.onclick=()=>handleBtn(b);
+    row.appendChild(el);
+  });
+}
+
+function setSat(v){G.sat=v;updateStars();document.getElementById('shint').textContent=['','아쉬워요','그냥저냥','괜찮아요','좋아요!','최고예요!'][v];}
+function updateStars(){document.querySelectorAll('.star').forEach(el=>{el.classList.toggle('active',parseInt(el.dataset.v)<=G.sat);});}
+function showFlash(type,msg){const el=document.getElementById('flash');el.textContent=msg;el.className='flash '+type;}
+
+function handleBtn(b){
+  const s=SITS[G.step];
+  const sat=G.sat||0;
+  let entry={step:s.id,emoji:s.emoji,item:'',delta:0,type:'skip',sat};
+
+  if(b.t==='buy'){
+    const price=b.price!==undefined?b.price:s.price;
+    const iname=b.iname||s.iname;
+    G.money-=price;G.totalSpent+=price;G.buyCount++;G.totalSat+=sat;
+    if(b.tag==='vr')G.tookVR=true;
+    if(b.tag==='coding')G.tookCoding=true;
+    if(s.tag==='sofa')G.tookSofa=true;
+    entry={step:s.id,emoji:s.emoji,item:iname,delta:-price,type:'buy',sat};
+    showFlash('buy','🛍️ '+iname+' 구매! -'+fmtAbs(price));
+  }else if(b.t==='quake'){
+    G.money-=b.price;G.totalSpent+=b.price;G.buyCount++;G.totalSat+=sat;
+    entry={step:s.id,emoji:s.emoji,item:b.iname,delta:-b.price,type:'buy',sat};
+    showFlash(G.money<0?'tax':'buy','🌍 '+b.iname+'! -'+fmtAbs(b.price)+(G.money<0?' → 잔액 마이너스!':''));
+  }else if(b.t==='earn'){
+    G.money+=s.earnAmt;G.totalEarned+=s.earnAmt;
+    entry={step:s.id,emoji:s.emoji,item:'아르바이트 성공!',delta:s.earnAmt,type:'earn',sat};
+    showFlash('earn','🎉 미션 성공! +'+fmtAbs(s.earnAmt)+' 획득!');
+  }else if(b.t==='vrearn'){
+    G.money+=100000;G.totalEarned+=100000;
+    entry={step:s.id,emoji:s.emoji,item:'VR 강사 아르바이트',delta:100000,type:'earn',sat};
+    showFlash('earn','🥽 VR 강사 아르바이트! +100,000원 획득!');
+  }else if(b.t==='codingearn'){
+    G.money+=100000;G.totalEarned+=100000;
+    entry={step:s.id,emoji:s.emoji,item:'코딩 강사 아르바이트',delta:100000,type:'earn',sat};
+    showFlash('earn','💻 코딩 강사 아르바이트! +100,000원 획득!');
+  }else if(b.t==='tax'){
+    const amt=getTax();G.money-=amt;G.totalSpent+=amt;G.taxPaid=true;
+    entry={step:s.id,emoji:s.emoji,item:'세금 납부',delta:-amt,type:'tax',sat};
+    showFlash('tax','📋 세금 -'+fmtAbs(amt)+' 납부 완료.');
+  }else if(b.t==='taxdefer'){
+    G.taxDeferred=true;
+    entry={step:s.id,emoji:s.emoji,item:'세금 미루기',delta:0,type:'skip',sat};
+    showFlash('warn','⏭️ 세금을 미뤘어요. 나중에 납부하거나 벌금을 받을 수 있어요!');
+  }else if(b.t==='forced'){
+    if(G.money<s.threshold){
+      G.money-=s.forcedAmt;G.totalSpent+=s.forcedAmt;
+      entry={step:s.id,emoji:s.emoji,item:'감기약 (강제 지출)',delta:-s.forcedAmt,type:'tax',sat};
+      showFlash('tax','🏥 감기약 -'+fmtAbs(s.forcedAmt)+' 자동 지출!');
+    }else{
+      entry={step:s.id,emoji:s.emoji,item:'건강 패스',delta:0,type:'skip',sat};
+    }
+  }else if(b.t==='bank'){
+    const inp=document.getElementById('bankinput');
+    const amt=parseInt(inp.value)||0;
+    if(amt<=0){showFlash('warn','금액을 입력해 주세요!');return;}
+    if(amt>G.money){showFlash('warn','잔액이 부족해요!');return;}
+    G.money-=amt;G.bank+=amt;
+    entry={step:s.id,emoji:s.emoji,item:'은행 저축 '+fmtAbs(amt),delta:-amt,type:'bank',sat};
+    showFlash('bank','🏦 '+fmtAbs(amt)+' 은행에 저축 완료! (잠금)');
+    inp.value='';
+  }else if(b.t==='interest'){
+    const interest=Math.floor(G.bank*0.1);
+    const total=G.bank+interest;
+    G.money+=total;G.totalEarned+=interest;G.bank=0;
+    entry={step:s.id,emoji:s.emoji,item:'은행 이자+출금 (이자 '+fmtAbs(interest)+')',delta:total,type:'earn',sat};
+    showFlash('bank','💵 원금+이자(10%) 총 '+fmtAbs(total)+' 지갑으로 입금 완료!');
+  }else if(b.t==='penalty'){
+    G.money-=100000;G.totalSpent+=100000;G.taxDeferred=false;
+    entry={step:s.id,emoji:s.emoji,item:'세금 미납 벌금',delta:-100000,type:'tax',sat};
+    showFlash('tax','😱 세금 미납 벌금 -100,000원!');
+  }else if(b.t==='sofasell'){
+    G.money+=1000000;G.totalEarned+=1000000;G.tookSofa=false;
+    entry={step:s.id,emoji:s.emoji,item:'휘카소 소파 판매',delta:1000000,type:'earn',sat};
+    showFlash('earn','🎨 소파 판매! +1,000,000원 획득!!');
+  }else{
+    entry={step:s.id,emoji:s.emoji,item:s.iname||'패스',delta:0,type:'skip',sat};
+    showFlash('skip','👍 패스!');
+  }
+
+  updateHeader();G.history.push(entry);renderHist();
+  G.step++;
+  if(G.step>=SITS.length){setTimeout(showResult,400);}
+  else{setTimeout(showSit,300);}
+}
+
+function renderHist(){
+  const el=document.getElementById('hlist');
+  el.innerHTML=G.history.slice().reverse().map(h=>{
+    let cls='fskip',txt='패스';
+    if(h.type==='buy'){cls='fbuy';txt='-'+fmtAbs(h.delta);}
+    else if(h.type==='earn'){cls='fearn';txt='+'+fmtAbs(h.delta);}
+    else if(h.type==='tax'){cls='ftax';txt='-'+fmtAbs(Math.abs(h.delta));}
+    else if(h.type==='bank'){cls='fbank';txt=h.delta>0?'+'+fmtAbs(h.delta)+' (출금)':'-'+fmtAbs(Math.abs(h.delta))+' (저축)';}
+    return `<div class="hitem"><span>${h.step}. ${h.emoji} ${h.item}</span><span class="${cls}">${txt}${h.sat>0?' '+'★'.repeat(h.sat):''}</span></div>`;
+  }).join('');
+}
+
+function showResult(){
+  document.getElementById('gs').style.display='none';
+  const total=G.money;
+  let emoji='😊',msg='수고했어요!';
+  if(total>=500000){emoji='👑';msg='어마어마한 부자가 됐어요!!';}
+  else if(total>=200000){emoji='🏆';msg='정말 알뜰하게 관리했어요!';}
+  else if(total>=100000){emoji='😄';msg='용돈 관리를 아주 잘 했네요!';}
+  else if(total>=50000){emoji='🙂';msg='적당히 쓰고 잘 남겼어요!';}
+  else if(total>=10000){emoji='😅';msg='조금 많이 썼어요. 다음엔 더 아껴봐요!';}
+  else if(total>=0){emoji='😬';msg='용돈이 거의 다 없어졌어요!';}
+  else{emoji='😱';msg='앗! 마이너스가 됐어요!';}
+  const avgSat=G.buyCount>0?(G.totalSat/G.buyCount).toFixed(1):'-';
+  const histHTML=G.history.map(h=>{
+    let col='#aaa',fw='400',txt='패스';
+    if(h.type==='buy'){col='#185FA5';fw='600';txt='-'+fmtAbs(h.delta);}
+    else if(h.type==='earn'){col='#0F6E56';fw='600';txt='+'+fmtAbs(h.delta);}
+    else if(h.type==='tax'){col='#993C1D';fw='600';txt='-'+fmtAbs(Math.abs(h.delta));}
+    else if(h.type==='bank'){col='#3C3489';fw='600';txt=h.delta>0?'+'+fmtAbs(h.delta)+' (출금)':'-'+fmtAbs(Math.abs(h.delta))+' (저축)';}
+    return `<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:5px 8px;border-radius:8px;background:#F5F4EF;margin-bottom:3px"><span>${h.step}. ${h.emoji} ${h.item}</span><span style="color:${col};font-weight:${fw}">${txt}${h.sat>0?' '+'★'.repeat(h.sat):''}</span></div>`;
+  }).join('');
+
+  document.getElementById('rs').innerHTML=`
+    <div class="result-wrap">
+      <div style="font-size:52px;margin-bottom:.75rem">${emoji}</div>
+      <div style="font-size:20px;font-weight:700;margin-bottom:.5rem;color:#111">${G.name}의 최종 결과</div>
+      <div style="font-size:34px;font-weight:800;color:${total<0?'#A32D2D':'#185FA5'};margin-bottom:.5rem">${total<0?'-':''}${fmtAbs(Math.abs(total))}</div>
+      <div style="font-size:14px;color:#666;margin-bottom:1.5rem">${msg}</div>
+      <div class="statgrid">
+        <div class="statcard"><div class="statlbl">시작 금액</div><div class="statval">50,000원</div></div>
+        <div class="statcard"><div class="statlbl">총 지출</div><div class="statval">${fmtAbs(G.totalSpent)}</div></div>
+        <div class="statcard"><div class="statlbl">총 수입</div><div class="statval" style="color:#0F6E56">+${fmtAbs(G.totalEarned)}</div></div>
+        <div class="statcard"><div class="statlbl">구매 횟수</div><div class="statval">${G.buyCount}번</div></div>
+        <div class="statcard"><div class="statlbl">평균 만족도</div><div class="statval">${avgSat}점</div></div>
+        <div class="statcard"><div class="statlbl">최종 잔액</div><div class="statval" style="color:${total<0?'#A32D2D':'#185FA5'}">${total<0?'-':''}${fmtAbs(Math.abs(total))}</div></div>
+      </div>
+      <div style="text-align:left;border-top:1px solid #E0DED6;padding-top:1rem">
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px;color:#888">전체 선택 기록</div>
+        ${histHTML}
+      </div>
+      <button class="brestart" onclick="restartGame()">🔄 다시 하기</button>
+    </div>`;
+  document.getElementById('rs').style.display='block';
+}
+
+function restartGame(){
+  G={name:'',money:50000,bank:0,step:0,sat:0,history:[],totalSpent:0,totalEarned:0,totalSat:0,buyCount:0,tookVR:false,tookCoding:false,tookSofa:false,taxDeferred:false,taxPaid:false};
+  document.getElementById('rs').style.display='none';
+  document.getElementById('ns').style.display='block';
+  document.getElementById('ninput').value='';
+  document.getElementById('hlist').innerHTML='';
+}
+document.getElementById('ninput').addEventListener('keydown',e=>{if(e.key==='Enter')startGame();});
+</script>
+</body>
+</html>
